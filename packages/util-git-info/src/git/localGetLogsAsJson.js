@@ -1,5 +1,6 @@
 const { debug } = require('../debug')
 const { spawn } = require('child_process')
+const { gitBin } = require('./utils/git-bin')
 
 const d = debug('localGetJSONCommits')
 
@@ -17,7 +18,7 @@ function getLogAsJson(options) {
     let result = ''
     const args = ['log', '--pretty=format:' + format] // eslint-disable-line
     const cwd = (options && options.cwd) || process.cwd()
-    const child = spawn('git', args, { env: process.env, cwd })
+    const child = spawn(gitBin(), args, { env: process.env, cwd })
     d('> git', args.join(' '))
     try {
       child.stdout.on('data', chunk => {

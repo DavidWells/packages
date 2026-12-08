@@ -1,6 +1,7 @@
 const { spawn } = require('child_process')
 const { debug } = require('../debug')
 const { removeSignedOffBy } = require('./commits/utils/pretty-format')
+const { gitBin } = require('./utils/git-bin')
 
 const d = debug('localGetDiff')
 const sha = '%H'
@@ -77,7 +78,7 @@ function stripSignedOffBy(text) {
 const startLocalGetCommits = (base, head, cwd) => {
   return new Promise(resolve => {
     const args = ['log', `${base}...${head}`, `--pretty=format:${formatRecords}`]
-    const child = spawn('git', args, { env: process.env, cwd: cwd || process.cwd() })
+    const child = spawn(gitBin(), args, { env: process.env, cwd: cwd || process.cwd() })
     // Buffer everything: a chunk can end mid-record, so parse only once git is done.
     const out = []
     let stdErr = ''

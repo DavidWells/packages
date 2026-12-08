@@ -1,4 +1,5 @@
 const childProcess = require('child_process')
+const { gitBin } = require('./git-bin')
 
 function getDst(opts) {
   const options = (typeof opts === 'object') ? opts : null
@@ -53,7 +54,7 @@ function spawnGit(args, cwd) {
   return new Promise((resolve, reject) => {
     let stdout = ''
     let stderr = ''
-    const child = childProcess.spawn('git', args, { env: process.env, cwd: cwd || process.cwd() })
+    const child = childProcess.spawn(gitBin(), args, { env: process.env, cwd: cwd || process.cwd() })
     child.stdout.on('data', chunk => {
       stdout += chunk
     })

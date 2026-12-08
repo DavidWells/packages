@@ -2,6 +2,7 @@
 const { debug } = require('../debug')
 const { execFile } = require('child_process')
 const { validateRef } = require('./utils/validateRef')
+const { gitBin } = require('./utils/git-bin')
 
 const d = debug('localGetFileAtSHA')
 
@@ -22,7 +23,7 @@ const localGetFileAtSHA = (path, _repo, sha, options = {}) => {
     // No shell: sha and path reach git as one argument, never as shell syntax
     const args = ['show', `${sha}:${path}`]
     d('git', args.join(' '))
-    execFile('git', args, { cwd }, (err, stdout, _stderr) => {
+    execFile(gitBin(), args, { cwd }, (err, stdout, _stderr) => {
       if (err) {
         return resolve(undefined)
       }
