@@ -71,6 +71,10 @@ function getLongestLineLength(diff) {
  * @param {boolean} [options.hideHeaderTopLine=false] - Hide header top line (passed to formatDiff)
  * @param {boolean} [options.disableDefaultBackground=false] - Disable default background colors (passed to formatDiff)
  * @param {boolean} [options.returnRaw=false] - Return both formatted and raw diff
+ * @param {string} [options.rawDiff] - The file's diff when the caller already has it: exactly what
+ *   `git diff <baseBranch> --ignore-cr-at-eol -- "<filePath>"` prints ('' for no diff). No git process is
+ *   started then, so a caller that reads many files' diffs with one git command can skip one shell and one
+ *   git per file.
  * @returns {Promise<string | FormattedDiffResult | null>} Formatted diff string, or {formatted, raw} if returnRaw, or null if no diff
  */
 async function getFormattedDiff({
@@ -85,7 +89,8 @@ async function getFormattedDiff({
   hideFileHeader = false,
   hideHeaderTopLine = false,
   disableDefaultBackground = false,
-  returnRaw = false
+  returnRaw = false,
+  rawDiff
 }) {
   try {
     const { formatDiff } = await import('@davidwells/git-split-diffs')
@@ -94,10 +99,12 @@ async function getFormattedDiff({
       gitRootDir = await getGitRoot(cwd)
     }
 
-    // Get the diff for this specific file
-    const { stdout: diff } = await execAsync(`git diff ${baseBranch} --ignore-cr-at-eol -- "${filePath}"`, {
-      cwd: gitRootDir
-    })
+    // Get the diff for this specific file, unless the caller already read it
+    const diff = rawDiff !== undefined
+      ? rawDiff
+      : (await execAsync(`git diff ${baseBranch} --ignore-cr-at-eol -- "${filePath}"`, {
+        cwd: gitRootDir
+      })).stdout
 
     if (!diff) {
       return null
